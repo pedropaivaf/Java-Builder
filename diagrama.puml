@@ -1,0 +1,123 @@
+@startuml Vistoria Imobiliária
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam backgroundColor #FAFAFA
+skinparam class {
+    BackgroundColor #EAF2FB
+    BorderColor #2E86C1
+    ArrowColor #1A5276
+    HeaderBackgroundColor #2E86C1
+    HeaderFontColor #FFFFFF
+}
+skinparam package {
+    BackgroundColor #EBF5FB
+    BorderColor #5DADE2
+    FontStyle bold
+}
+
+title Sistema de Laudos de Vistoria Imobiliária\n
+
+package "laudo" {
+
+    class LaudoVistoria {
+        - enderecoCompleto : String
+        - tipoImovel : String
+        - nomeVistoriador : String
+        - dataVistoria : LocalDate
+        - areaM2 : double
+        - anoConstrucao : int
+        - condicaoEstrutura : String
+        - condicaoInstalacoes : String
+        - valorEstimadoReais : double
+        - parecer : String
+        - recomendacoes : List<String>
+        --
+        + getEnderecoCompleto() : String
+        + getTipoImovel() : String
+        + getNomeVistoriador() : String
+        + getDataVistoria() : LocalDate
+        + getAreaM2() : double
+        + getAnoConstucao() : int
+        + getCondicaoEstrutura() : String
+        + getCondicaoInstalacoes() : String
+        + getValorEstimadoReais() : double
+        + getParecer() : String
+        + getRecomendacoes() : List<String>
+    }
+
+    abstract class LaudoVistoriaBuilder {
+        # laudo : LaudoVistoria
+        --
+        + novoLaudo() : void
+        + getLaudo() : LaudoVistoria
+        + preencherDadosGerais(endereco, vistoriador,\n  areaM2, anoConstrucao) : void
+        + {abstract} definirTipo() : void
+        + {abstract} avaliarEstrutura() : void
+        + {abstract} avaliarInstalacoes() : void
+        + {abstract} estimarValor() : void
+        + {abstract} emitirParecer() : void
+    }
+
+    class LaudoApartamentoBuilder {
+        --
+        + definirTipo() : void
+        + avaliarEstrutura() : void
+        + avaliarInstalacoes() : void
+        + estimarValor() : void
+        + emitirParecer() : void
+    }
+
+    class LaudoCasaBuilder {
+        --
+        + definirTipo() : void
+        + avaliarEstrutura() : void
+        + avaliarInstalacoes() : void
+        + estimarValor() : void
+        + emitirParecer() : void
+    }
+
+    class LaudoComercialBuilder {
+        --
+        + definirTipo() : void
+        + avaliarEstrutura() : void
+        + avaliarInstalacoes() : void
+        + estimarValor() : void
+        + emitirParecer() : void
+    }
+
+    LaudoVistoriaBuilder <|-- LaudoApartamentoBuilder
+    LaudoVistoriaBuilder <|-- LaudoCasaBuilder
+    LaudoVistoriaBuilder <|-- LaudoComercialBuilder
+    LaudoVistoriaBuilder ..> LaudoVistoria : cria >
+}
+
+package "vistoriador" {
+    class Vistoriador {
+        - builder : LaudoVistoriaBuilder
+        --
+        + setBuilder(builder) : void
+        + emitirLaudoCompleto(endereco, nome,\n  areaM2, anoConstrucao) : LaudoVistoria
+        + emitirLaudoPreliminar(endereco, nome,\n  areaM2, anoConstrucao) : LaudoVistoria
+    }
+}
+
+class Main {
+    + {static} main(args : String[]) : void
+}
+
+Vistoriador --> LaudoVistoriaBuilder : usa >
+Main --> Vistoriador : instancia >
+
+note right of LaudoVistoriaBuilder
+  Laudos possuem estruturas diferentes
+  conforme o tipo de imóvel:
+  - Apartamento: R$ 8.500/m², Bom
+  - Casa: R$ 5.800/m², Regular
+  - Comercial: R$ 12.000/m², Ótimo
+  ---
+  Vistoriador orquestra os passos
+  sem conhecer os detalhes de cada tipo.
+end note
+
+@enduml
